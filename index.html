@@ -6,7 +6,7 @@
 <script>
 /* Immer die neueste Version: beim Start kurz nachsehen, ob auf dem Server eine neuere Version liegt, und dann frisch laden. */
 (function(){
-  var B='3.42'; window.__BUILD=B;
+  var B='3.43'; window.__BUILD=B;
   try{
     if(location.protocol==='file:'||!window.fetch) return;
     var base=location.pathname.replace(/[^\/]*$/,'');
@@ -312,6 +312,10 @@ h1 span{color:#ffd23e}
 #intro.run .ttl{animation:ititle 13.5s linear forwards}
 #intro .ttl h1{font-size:clamp(46px,15vw,84px)}
 #intro .ttl div{font-weight:800;font-size:clamp(17px,4.8vw,24px);text-shadow:0 2px 6px rgba(0,0,0,.8);padding:0 20px;line-height:1.3}
+#intro .iplay{display:none;position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;align-items:flex-end;justify-content:center;padding-bottom:18%;background:rgba(5,10,48,.35)}
+#intro.wait .iplay{display:flex}
+#intro .ipb{font-weight:800;font-size:clamp(24px,7vw,34px);line-height:1.1;text-align:center;color:#fff;border:5px solid #fff;border-radius:999px;padding:16px 34px 12px;background:linear-gradient(180deg,#ff6a5e,#d81f2e);box-shadow:0 8px 0 #8f0f1b,0 14px 26px rgba(0,0,0,.5);text-shadow:0 3px 0 rgba(0,0,0,.3);animation:pulse 1.3s infinite}
+#intro .ipb small{display:block;font-size:.55em;margin-top:4px;opacity:.95}
 #iskip{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);border-radius:999px;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:8px 14px;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){ #intro .stars{animation:none} #isl .bobw,#isl .tr{animation:none} }
 @keyframes iscroll{0%{transform:translateX(0);animation-timing-function:cubic-bezier(.55,0,.45,1)}17.04%{transform:translateX(-0vw);animation-timing-function:cubic-bezier(.55,0,.45,1)}22.22%{transform:translateX(-100vw);animation-timing-function:cubic-bezier(.55,0,.45,1)}39.26%{transform:translateX(-100vw);animation-timing-function:cubic-bezier(.55,0,.45,1)}44.44%{transform:translateX(-200vw);animation-timing-function:cubic-bezier(.55,0,.45,1)}61.48%{transform:translateX(-200vw);animation-timing-function:cubic-bezier(.55,0,.45,1)}66.67%{transform:translateX(-300vw);animation-timing-function:cubic-bezier(.55,0,.45,1)}100%{transform:translateX(-300vw)}}
@@ -422,6 +426,7 @@ h1 span{color:#ffd23e}
   <div class="cap cap2">… dann nach New York … 🗽</div>
   <div class="cap cap3">… und bis nach Paris! 🗼</div>
   <div class="ttl"><h1>Jingle <span>Jump</span></h1><div>Hilf Santa beim Springen und Sammeln! 🎁</div></div>
+  <div class="iplay"><div class="ipb">▶ Intro starten<small>mit Ton 🔔</small></div></div>
   <button id="iskip">Überspringen ▶</button>
 </div>
 
@@ -443,7 +448,7 @@ h1 span{color:#ffd23e}
     <h2>Verantwortlich</h2>
     <div>Florian Schöpp, Zenting. Ein privates, nicht kommerzielles Familienprojekt.</div>
     <button class="mid" id="introBtn">🎬 Intro nochmal ansehen</button>
-    <div style="opacity:.55;font-size:12px;font-weight:700;margin-top:10px;text-align:center">Version 3.42</div>
+    <div style="opacity:.55;font-size:12px;font-weight:700;margin-top:10px;text-align:center">Version 3.43</div>
   </div>
   <button class="big" id="privBack">Zurück</button>
 </div>
@@ -3558,10 +3563,27 @@ $('pRestart').addEventListener('click',function(){ setPause(false); startGame();
 $('next').addEventListener('click',function(){ if(SV.lv<STAGES.length-1){ if(!unlocked(SV.lv+1)){ advOverlay(); return; } SV.lv++; writeSave(); reloadClean(); } });
 
 /* ---------- Intro (nur beim ersten Start; ?intro erzwingt, ?nointro unterdrückt) ---------- */
-var introT=0;
-function introEnd(){ var el=$('intro'); if(!el||el.classList.contains('out')||el.classList.contains('hidden')) return; el.classList.add('out'); clearTimeout(introT); setTimeout(function(){ el.classList.add('hidden'); el.classList.remove('run'); },550); }
-function introPlay(){ var el=$('intro'); el.classList.remove('hidden','out','run'); void el.offsetWidth; el.classList.add('run'); clearTimeout(introT); introT=setTimeout(introEnd,13900); }
-$('intro').addEventListener('click',introEnd);
+var introT=0,introSnd=null;
+/* Intro-Ton: Schlittenglöckchen-Melodie (Jingle Bells, gemeinfrei) aus Sinus-Glocken, dazu Bass, Schellen, Wusch und Schlussakkord */
+function introAudio(){
+  initAudio(); if(!AC) return;
+  try{ if(AC.state==='suspended') AC.resume(); }catch(e){}
+  var ig=AC.createGain(); ig.gain.value=1; ig.connect(master); introSnd=ig;
+  var t0=AC.currentTime+.2,Q=.36,N={C3:130.81,F3:174.61,G3:196,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,C5:523.25,E5:659.25,G5:783.99,C6:1046.5};
+  var mel=[['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],['E4',1],['G4',1],['C4',1.5],['D4',.5],['E4',4],
+           ['F4',1],['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5],['E4',1],['D4',1],['D4',1],['E4',1],['D4',1],['G4',3]],t=t0,i;
+  mel.forEach(function(n){ bellNote(N[n[0]],t,Math.max(.5,n[1]*Q*1.4),.13,ig,.3); t+=n[1]*Q; });
+  ['C3','C3','C3','C3','F3','F3','G3','C3'].forEach(function(n,k){ tone(N[n],t0+k*4*Q,4*Q*.95,'triangle',.07,0,ig,.1); });
+  for(i=0;i<Math.round(11.5/(Q/2));i++){ var tt=t0+i*Q/2; [2900,3700,4600].forEach(function(f,k){ tone(f*(1+Math.random()*.04),tt+k*.012,.06,'sine',.018,0,ig,.15); }); }
+  [2.3,5.3,8.3].forEach(function(x){ tone(220,t0+x-.1,.8,'sawtooth',.025,900,ig,.3); });
+  var tc=t0+11.5; [N.C5,N.E5,N.G5,N.C6].forEach(function(f,k){ bellNote(f,tc+k*.07,2.4,.15,ig,.4); });
+}
+function introEnd(){ var el=$('intro'); if(!el||el.classList.contains('out')||el.classList.contains('hidden')) return; el.classList.add('out'); clearTimeout(introT);
+  if(introSnd&&AC){ try{ introSnd.gain.setTargetAtTime(0,AC.currentTime,.12); }catch(x){} introSnd=null; }
+  setTimeout(function(){ el.classList.add('hidden'); el.classList.remove('run','wait'); },550); }
+function introPlay(){ var el=$('intro'); clearTimeout(introT); el.classList.remove('hidden','out','run'); void el.offsetWidth; el.classList.add('wait'); }
+function introStart(){ var el=$('intro'); el.classList.remove('wait'); void el.offsetWidth; el.classList.add('run'); introAudio(); clearTimeout(introT); introT=setTimeout(introEnd,13900); }
+$('intro').addEventListener('click',function(e){ if(e.target.id==='iskip'||!$('intro').classList.contains('wait')) introEnd(); else introStart(); });
 $('introBtn').addEventListener('click',introPlay);
 $('logo').addEventListener('click',introPlay);
 (function(){ var q=location.search,seen=false; try{ seen=!!localStorage.getItem('jj-intro'); }catch(x){}
