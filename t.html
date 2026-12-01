@@ -259,7 +259,8 @@ h1 span{color:#ffd23e}
 .tab i{font-style:normal;font-size:22px;line-height:1.15}.tab span{font-size:10.5px;line-height:1.1}
 .tab:active{transform:scale(.93)}
 .tab .dot{display:none;position:absolute;right:6px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff4a4a;border:2px solid #fff}
-#privBtn{margin:0;opacity:1;text-decoration:none;padding:6px 2px 5px;font-size:inherit}
+#privBtn.tab{margin:0;opacity:1;text-decoration:none;padding:6px 2px 5px;font-size:inherit;background:rgba(14,28,100,.88);border:2px solid rgba(255,255,255,.3)}
+#menuMid .sub small{display:block;font-size:12px;font-weight:700;opacity:.85;margin-top:2px}
 #garage,#boards{background:rgba(4,8,36,.96);justify-content:flex-start;overflow-y:auto;touch-action:pan-y;z-index:30;padding-bottom:24px}
 #garage,#garage *,#boards,#boards *{touch-action:pan-y}
 #boards input,#boards .inp{touch-action:manipulation}
@@ -3449,7 +3450,7 @@ function renderMenu(){
   var sel=map.querySelector('.sel'); if(sel&&sel.scrollIntoView){ try{ map.scrollLeft=sel.offsetLeft-(map.clientWidth-sel.offsetWidth)/2; }catch(e){} }
   var dr=$('diffRow'); dr.innerHTML=['😊 Leicht','🙂 Normal','😎 Schwer'].map(function(t,i){ return '<button class="dbtn'+(i===DIFF?' sel':'')+'" data-d="'+i+'">'+t+'</button>'; }).join('');
   renderVeh();
-  $('stageSub').innerHTML=STAGE.emoji+' '+(BOSSLV?'Endgegner: ':'Station '+(SV.lv+1)+': ')+esc(STAGE.name)+(BOSSLV?'<br>Sammle Glocken 🔔, wirf sie mit 🎁 auf den Boss und weiche aus!':'<br>Sammle Geschenke und finde deinen Schlitten! 🛷');
+  $('stageSub').innerHTML=STAGE.emoji+' '+(BOSSLV?'Endgegner: ':'Station '+(SV.lv+1)+': ')+esc(STAGE.name)+(BOSSLV?'<small>Sammle Glocken 🔔, wirf sie mit 🎁 auf den Boss!</small>':'<small>Sammle Geschenke, finde den Schlitten 🛷</small>');
   var bs=SV.best[STAGE.id+'-'+DIFF];
   $('hsTitle').textContent='🏆 '+STAGE.name+' · '+DIFF_NAMES[DIFF]+(bs?' · dein Rekord '+bs.s:'');
   $('pname').value=PNAME; $('bcode').value=BCODE;
