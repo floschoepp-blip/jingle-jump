@@ -231,11 +231,13 @@ h1 span{color:#ffd23e}
 #hdr{display:flex;flex-direction:column;align-items:center}
 #hdr #logo{width:clamp(52px,13vw,84px);margin:0 auto 2px;animation:bob 3.2s ease-in-out infinite}
 #hdr h1{font-size:clamp(34px,10vw,56px)}
-#hero{flex:0 0 auto;width:100%;height:clamp(140px,27vh,270px);pointer-events:none}
-#menuMid{width:min(100%,640px);margin-top:0;padding:12px 10px 14px;gap:9px;border-radius:30px;
+#hero{flex:0 0 auto;width:100%;height:clamp(120px,22vh,240px);pointer-events:none}
+#menuMid{width:min(100%,640px);margin-top:0;padding:10px 10px 12px;gap:7px;margin-bottom:6px;border-radius:30px;
   background:linear-gradient(180deg,rgba(18,36,120,.88),rgba(8,18,72,.94));border:3px solid rgba(255,255,255,.3);box-shadow:0 -8px 30px rgba(0,0,0,.35)}
 #menuMid .sub{margin:0;font-size:clamp(14px,3.9vw,18px);line-height:1.25}
-#menuMid .help{font-size:12px;margin:0;opacity:.75;line-height:1.3}
+#menuBot .help{font-size:11.5px;margin:0;opacity:.8;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.stg .em{font-size:clamp(24px,6.4vw,32px)!important}
+.stg .nm{font-size:clamp(11px,3vw,14px)!important;min-height:2.4em!important}
 #map{padding:10px 6px 8px;gap:11px}
 .stg{position:relative;width:clamp(80px,21vw,112px);border-radius:20px;background:linear-gradient(180deg,rgba(42,66,170,.95),rgba(14,28,100,.95));transition:transform .12s}
 .stg::after{content:'';position:absolute;left:100%;top:36px;width:11px;height:5px;background:rgba(255,255,255,.4);border-radius:3px}
@@ -252,8 +254,8 @@ h1 span{color:#ffd23e}
 .dbtn.sel{background:linear-gradient(180deg,#4a82f0,#2250c0);box-shadow:0 3px 0 #14307f}
 .dbtn:active{transform:scale(.94)}
 #raceBtn{width:100%;max-width:none;margin:0;min-height:54px;padding:10px 14px 7px;font-size:clamp(18px,5vw,22px);background:linear-gradient(180deg,#3a6ae0,#1f3fa8);border-width:3px;box-shadow:0 4px 0 #14307f}
-#menuBot{z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:16px}
-#menuBot .big{min-height:76px;padding:14px 24px 11px}
+#menuBot{z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:14px}
+#menuBot .big{min-height:68px;padding:11px 24px 8px;font-size:clamp(24px,7vw,34px)}
 #tabs{display:flex;gap:6px;width:min(100%,460px)}
 .tab{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:rgba(14,28,100,.88);color:#fff;font-family:inherit;font-weight:800;touch-action:manipulation;transition:transform .12s}
 .tab i{font-style:normal;font-size:22px;line-height:1.15}.tab span{font-size:10.5px;line-height:1.1}
@@ -368,9 +370,9 @@ h1 span{color:#ffd23e}
     <button id="advLine"></button>
     <div id="diffRow"></div>
     <button class="mid" id="raceBtn" style="display:none">🏁 Rennen mit Freunden</button>
-    <div class="help">◀ ▶ Spur wechseln &nbsp;·&nbsp; ⬆ Springen &nbsp;·&nbsp; 2× tippen = Doppelsprung</div>
-  </div>
+    </div>
   <div id="menuBot">
+    <div class="help">◀ ▶ Spur wechseln &nbsp;·&nbsp; ⬆ Springen &nbsp;·&nbsp; 2× tippen = Doppelsprung</div>
     <button class="big" id="go">Abenteuer starten!</button>
     <div id="tabs">
       <button class="tab" id="tAdv"><i>🎁</i><span>Kalender</span></button>
@@ -3202,7 +3204,7 @@ function animate(dt){
   updateParticles(dt);
 }
 function updateCamera(dt,snap){
-  if(state==='menu'){ tmpA.set(1.0,2.0,P.z+6.2); tmpB.set(0,.0,P.z); }
+  if(state==='menu'){ tmpA.set(1.0,2.0,P.z+6.2); tmpB.set(0,-.45,P.z); }
   else if(state==='win'){
     tmpA.set(.9,3.8,SLED_Z+11);
     tmpB.set(sledGroup.position.x,sledGroup.position.y+1.2,sledGroup.position.z-.5);
@@ -3472,9 +3474,9 @@ function advText(){
 }
 function advShort(){
   var open=0,n=advNext(); STAGES.forEach(function(st,i){ if(unlocked(i)) open++; });
-  var t='🎄 '+open+' von '+STAGES.length+' Stationen offen';
+  var t='🎄 '+open+'/'+STAGES.length+' offen';
   if(ADVALL) return t+' · alles frei';
-  if(n){ var dd=n.d-advDay(); t+='<br>nächstes Türchen: '+(dd===1?'morgen ab 11 Uhr':n.d+'. Dezember'); } else t+=' · alle Türchen offen! 🎅';
+  if(n){ var dd=n.d-advDay(); t+=' · nächstes Türchen: '+(dd===1?'morgen 11 Uhr':n.d+'. Dez.'); } else t+=' · alle Türchen offen! 🎅';
   return t;
 }
 function advOverlay(){
